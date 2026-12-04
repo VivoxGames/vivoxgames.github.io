@@ -1,0 +1,958 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katsunori Clicker</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #174b43;
+    background:
+        radial-gradient(circle at top, rgba(255,255,255,0.35), transparent 35%),
+        linear-gradient(
+            to bottom,
+            #67d8ff 0%,
+            #bfefff 36%,
+            #33c8cc 36%,
+            #64e4d8 68%,
+            #f6de9d 68%,
+            #f6de9d 100%
+        );
+    background-attachment: fixed;
+}
+
+header {
+    text-align: center;
+    padding: 28px 16px 18px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(30px, 6vw, 56px);
+    color: #ffffff;
+    text-shadow: 0 4px 0 rgba(0,0,0,0.15);
+}
+
+.subtitle {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #11463f;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr 0.8fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.panel {
+    background: rgba(255,255,255,0.88);
+    border: 3px solid rgba(255,255,255,0.75);
+    border-radius: 28px;
+    padding: 22px;
+    box-shadow: 0 10px 30px rgba(20,90,90,0.16);
+    backdrop-filter: blur(4px);
+}
+
+.main-panel {
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.shop-panel h2,
+.side-panel h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.counter {
+    font-size: clamp(36px, 4vw, 52px);
+    font-weight: bold;
+    color: #c28b00;
+}
+
+.small-stats {
+    margin-top: 6px;
+    color: #557c74;
+    line-height: 1.8;
+}
+
+.level-box {
+    margin: 18px auto 14px;
+    max-width: 360px;
+    text-align: left;
+}
+
+.level-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.progress {
+    width: 100%;
+    height: 18px;
+    background: #dff6ef;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 2px solid #bde8da;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffcf40, #ffd96d);
+    transition: width 0.25s ease;
+}
+
+.level-note {
+    margin-top: 6px;
+    font-size: 13px;
+    color: #64857c;
+}
+
+.seal-area {
+    position: relative;
+    width: 100%;
+    min-height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.seal-wrap {
+    position: relative;
+}
+
+.seal {
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    border: 7px solid white;
+    background: radial-gradient(circle at 35% 30%, #fff8d8, #ffe18b);
+    box-shadow: 0 12px 0 #d8b762, 0 18px 30px rgba(0,0,0,0.1);
+    font-size: 122px;
+    cursor: pointer;
+    transition: transform 0.08s ease, box-shadow 0.08s ease;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.seal:hover {
+    transform: scale(1.02);
+}
+
+.seal:active {
+    transform: scale(0.95);
+    box-shadow: 0 5px 0 #d8b762, 0 10px 20px rgba(0,0,0,0.12);
+}
+
+.character-name {
+    margin: 10px 0 0;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.character-text {
+    margin: 10px 0 0;
+    font-size: 16px;
+}
+
+.island-decor {
+    margin-top: 18px;
+    font-size: 42px;
+    letter-spacing: 10px;
+}
+
+.floating {
+    position: absolute;
+    pointer-events: none;
+    font-size: 24px;
+    font-weight: bold;
+    color: #d49700;
+    animation: floatUp 0.9s forwards;
+    text-shadow: 0 2px 4px rgba(255,255,255,0.6);
+}
+
+@keyframes floatUp {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-90px) scale(1.08);
+    }
+}
+
+.golden-banana {
+    position: absolute;
+    right: 8%;
+    top: 18%;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: none;
+    font-size: 42px;
+    cursor: pointer;
+    background: radial-gradient(circle, #fff8cf, #ffd43f);
+    box-shadow: 0 0 0 5px rgba(255,255,255,0.8),
+                0 10px 24px rgba(0,0,0,0.18);
+    animation: pulse 1s infinite;
+    display: none;
+}
+
+.golden-banana.show {
+    display: block;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+.upgrade {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #e8fff3;
+    border: 2px solid #b7e8cb;
+    border-radius: 18px;
+}
+
+.upgrade h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.upgrade p {
+    margin: 4px 0;
+    font-size: 13px;
+    color: #325c53;
+}
+
+.buy {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #ffcf40;
+    color: #654900;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #d8a822;
+    min-width: 88px;
+}
+
+.buy:disabled {
+    background: #dfdfdf;
+    color: #9d9d9d;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.buy:not(:disabled):active {
+    transform: translateY(3px);
+    box-shadow: none;
+}
+
+.achievements {
+    display: grid;
+    gap: 10px;
+}
+
+.achievement {
+    padding: 12px;
+    border-radius: 16px;
+    border: 2px solid #d8e8e3;
+    background: #f5fbf8;
+    transition: 0.2s ease;
+}
+
+.achievement.unlocked {
+    background: #fff8d8;
+    border-color: #f1d567;
+    box-shadow: 0 6px 18px rgba(255,212,63,0.18);
+}
+
+.achievement-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.achievement-text {
+    font-size: 13px;
+    color: #4b6d65;
+}
+
+.mini-card {
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 18px;
+    background: #eefbf6;
+    border: 2px solid #cceade;
+    color: #305e55;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 18px 12px 30px;
+    color: #4f756d;
+    font-size: 13px;
+}
+
+.reset {
+    margin-top: 10px;
+    border: none;
+    background: transparent;
+    color: #446f66;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 14px;
+}
+
+@media (max-width: 980px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+
+    .seal-area {
+        min-height: 290px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌴 Katsunori Clicker 🌴</h1>
+    <div class="subtitle">
+        Новая версия: уровни, достижения и золотой банан!
+    </div>
+</header>
+
+<main class="container">
+
+    <section class="panel main-panel">
+
+        <div class="counter">
+            🍌 <span id="bananas">0</span>
+        </div>
+
+        <div class="small-stats">
+            За клик: <span id="perClick">1</span><br>
+            В секунду: <span id="perSecond">0</span><br>
+            Всего собрано: <span id="total">0</span>
+        </div>
+
+        <div class="level-box">
+
+            <div class="level-header">
+                <span>Уровень: <span id="level">1</span></span>
+                <span id="levelPercent">0%</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="level-note">
+                До следующего уровня:
+                <span id="nextLevelNeed">200</span> 🍌
+            </div>
+
+        </div>
+
+        <div class="seal-area" id="sealArea">
+
+            <div class="seal-wrap">
+
+                <button class="seal" id="seal"
+                        aria-label="Получить бананы">
+                    🦭
+                </button>
+
+                <button class="golden-banana" id="goldenBanana"
+                        aria-label="Золотой банан">
+                    🍌
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="character-name">Кацунори</div>
+
+        <div class="character-text">
+            Нажимай, прокачивайся и лови редкие бонусы!
+        </div>
+
+        <div class="island-decor">🌴 🏝️ 🌴</div>
+
+    </section>
+
+    <section class="panel shop-panel">
+
+        <h2>🛒 Магазин улучшений</h2>
+
+        <div id="upgrades"></div>
+
+    </section>
+
+    <section class="panel side-panel">
+
+        <h2>🏆 Достижения</h2>
+
+        <div class="achievements" id="achievements"></div>
+
+        <div class="mini-card">
+            <strong>Редкий бонус:</strong><br>
+            Иногда рядом появляется золотой банан.
+            Успей нажать на него — получишь большой бонус!
+        </div>
+
+        <div class="mini-card">
+            <strong>Совет:</strong><br>
+            Сначала купи несколько улучшений за клик,
+            потом переходи к доходу в секунду.
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    Katsunori Clicker • Version 0.2<br>
+    Прогресс сохраняется автоматически в браузере.<br>
+
+    <button class="reset" id="reset">
+        Сбросить прогресс
+    </button>
+</footer>
+
+<script>
+
+const upgrades = [
+    {
+        name: "Банановая связка",
+        emoji: "🍌",
+        description: "+1 банан за клик",
+        basePrice: 25,
+        click: 1,
+        auto: 0
+    },
+    {
+        name: "Сочный банан",
+        emoji: "✨",
+        description: "+3 банана за клик",
+        basePrice: 120,
+        click: 3,
+        auto: 0
+    },
+    {
+        name: "Банановая пальма",
+        emoji: "🌴",
+        description: "+1 банан в секунду",
+        basePrice: 100,
+        click: 0,
+        auto: 1
+    },
+    {
+        name: "Тюлень-помощник",
+        emoji: "🦭",
+        description: "+5 бананов в секунду",
+        basePrice: 500,
+        click: 0,
+        auto: 5
+    },
+    {
+        name: "Пляжный склад",
+        emoji: "📦",
+        description: "+12 бананов в секунду",
+        basePrice: 1400,
+        click: 0,
+        auto: 12
+    },
+    {
+        name: "Банановая ферма",
+        emoji: "🏝️",
+        description: "+30 бананов в секунду",
+        basePrice: 3200,
+        click: 0,
+        auto: 30
+    },
+    {
+        name: "Золотой банан",
+        emoji: "👑",
+        description: "+10 бананов за клик",
+        basePrice: 5000,
+        click: 10,
+        auto: 0
+    }
+];
+
+const achievementList = [
+    {
+        title: "Первый банан",
+        text: "Собери первый банан",
+        check: game => game.total >= 1
+    },
+    {
+        title: "Неплохое начало",
+        text: "Собери 100 бананов",
+        check: game => game.total >= 100
+    },
+    {
+        title: "Банановый фанат",
+        text: "Собери 500 бананов",
+        check: game => game.total >= 500
+    },
+    {
+        title: "Первая покупка",
+        text: "Купи любое улучшение",
+        check: game => totalOwned(game) >= 1
+    },
+    {
+        title: "Коллекционер",
+        text: "Купи 10 улучшений",
+        check: game => totalOwned(game) >= 10
+    },
+    {
+        title: "Автоматизация",
+        text: "Достигни 10 бананов в секунду",
+        check: game => getAutoPower(game) >= 10
+    },
+    {
+        title: "Рост уровня",
+        text: "Достигни 5 уровня",
+        check: game => getLevel(game.total) >= 5
+    }
+];
+
+function totalOwned(game) {
+    return game.owned.reduce(
+        (sum, value) => sum + value, 0
+    );
+}
+
+function newGame() {
+    return {
+        bananas: 0,
+        total: 0,
+        owned: upgrades.map(() => 0),
+        achievements: achievementList.map(() => false)
+    };
+}
+
+let game = newGame();
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem("katsunori_save_v2")
+    );
+
+    if (
+        saved &&
+        Number.isFinite(saved.bananas) &&
+        saved.bananas >= 0 &&
+        Number.isFinite(saved.total) &&
+        saved.total >= 0 &&
+        Array.isArray(saved.owned) &&
+        saved.owned.length === upgrades.length &&
+        saved.owned.every(n =>
+            Number.isInteger(n) && n >= 0
+        ) &&
+        Array.isArray(saved.achievements) &&
+        saved.achievements.length === achievementList.length
+    ) {
+        game = saved;
+    }
+
+} catch (error) {
+    console.log("Не удалось загрузить сохранение.");
+}
+
+function saveGame() {
+    try {
+        localStorage.setItem(
+            "katsunori_save_v2",
+            JSON.stringify(game)
+        );
+    } catch (error) {
+        console.log("Сохранение недоступно.");
+    }
+}
+
+function format(number) {
+    return Math.floor(number).toLocaleString("ru-RU");
+}
+
+function getClickPower(currentGame = game) {
+    return 1 + upgrades.reduce(
+        (sum, item, i) =>
+            sum + item.click * currentGame.owned[i],
+        0
+    );
+}
+
+function getAutoPower(currentGame = game) {
+    return upgrades.reduce(
+        (sum, item, i) =>
+            sum + item.auto * currentGame.owned[i],
+        0
+    );
+}
+
+function getPrice(i) {
+    return Math.ceil(
+        upgrades[i].basePrice *
+        Math.pow(1.5, game.owned[i])
+    );
+}
+
+function earn(amount) {
+    game.bananas += amount;
+    game.total += amount;
+}
+
+function getLevel(total) {
+    return Math.floor(total / 200) + 1;
+}
+
+function getLevelProgress(total) {
+    const currentLevel = getLevel(total);
+    const start = (currentLevel - 1) * 200;
+    const current = total - start;
+
+    return Math.min(100, (current / 200) * 100);
+}
+
+function getNeedToNextLevel(total) {
+    const next = getLevel(total) * 200;
+
+    return Math.max(0, next - total);
+}
+
+function createShop() {
+    const shop = document.getElementById("upgrades");
+
+    shop.innerHTML = "";
+
+    upgrades.forEach((item, i) => {
+
+        const element = document.createElement("div");
+
+        element.className = "upgrade";
+
+        element.innerHTML = `
+            <div>
+                <h3>${item.emoji} ${item.name}</h3>
+                <p>${item.description}</p>
+                <p>
+                    Куплено:
+                    <span id="owned${i}">0</span>
+                </p>
+            </div>
+
+            <button class="buy" id="buy${i}"></button>
+        `;
+
+        shop.appendChild(element);
+
+        document.getElementById("buy" + i)
+            .addEventListener("click", () => buyUpgrade(i));
+    });
+}
+
+function createAchievements() {
+    const box = document.getElementById("achievements");
+
+    box.innerHTML = "";
+
+    achievementList.forEach((item, i) => {
+
+        const element = document.createElement("div");
+
+        element.className = "achievement";
+        element.id = "achievement" + i;
+
+        element.innerHTML = `
+            <div class="achievement-title">
+                ${item.title}
+            </div>
+
+            <div class="achievement-text">
+                ${item.text}
+            </div>
+        `;
+
+        box.appendChild(element);
+    });
+}
+
+function checkAchievements() {
+
+    achievementList.forEach((item, i) => {
+
+        if (!game.achievements[i] && item.check(game)) {
+            game.achievements[i] = true;
+        }
+
+    });
+}
+
+function updateAchievements() {
+
+    achievementList.forEach((item, i) => {
+
+        const element = document.getElementById(
+            "achievement" + i
+        );
+
+        if (game.achievements[i]) {
+            element.classList.add("unlocked");
+        } else {
+            element.classList.remove("unlocked");
+        }
+
+    });
+}
+
+function update() {
+
+    checkAchievements();
+
+    document.getElementById("bananas").textContent =
+        format(game.bananas);
+
+    document.getElementById("total").textContent =
+        format(game.total);
+
+    document.getElementById("perClick").textContent =
+        format(getClickPower());
+
+    document.getElementById("perSecond").textContent =
+        format(getAutoPower());
+
+    const level = getLevel(game.total);
+    const percent = getLevelProgress(game.total);
+    const need = getNeedToNextLevel(game.total);
+
+    document.getElementById("level").textContent =
+        level;
+
+    document.getElementById("levelPercent").textContent =
+        Math.floor(percent) + "%";
+
+    document.getElementById("progressFill").style.width =
+        percent + "%";
+
+    document.getElementById("nextLevelNeed").textContent =
+        format(need);
+
+    upgrades.forEach((item, i) => {
+
+        const price = getPrice(i);
+
+        const button = document.getElementById(
+            "buy" + i
+        );
+
+        button.textContent = format(price) + " 🍌";
+
+        button.disabled = game.bananas < price;
+
+        document.getElementById("owned" + i).textContent =
+            game.owned[i];
+
+    });
+
+    updateAchievements();
+}
+
+function buyUpgrade(i) {
+
+    const price = getPrice(i);
+
+    if (game.bananas >= price) {
+
+        game.bananas -= price;
+
+        game.owned[i]++;
+
+        update();
+        saveGame();
+
+    }
+}
+
+function floatingText(
+    text,
+    xPercent = 48,
+    yPercent = 46
+) {
+
+    const floating = document.createElement("span");
+
+    floating.className = "floating";
+
+    floating.textContent = text;
+
+    floating.style.left = xPercent + "%";
+    floating.style.top = yPercent + "%";
+
+    document.getElementById("sealArea")
+        .appendChild(floating);
+
+    setTimeout(() => floating.remove(), 900);
+}
+
+document.getElementById("seal")
+    .addEventListener("click", () => {
+
+        const amount = getClickPower();
+
+        earn(amount);
+
+        floatingText(
+            "+" + amount + " 🍌",
+            42 + Math.random() * 16,
+            46
+        );
+
+        update();
+        saveGame();
+
+    });
+
+setInterval(() => {
+
+    const amount = getAutoPower();
+
+    if (amount > 0) {
+
+        earn(amount);
+        update();
+        saveGame();
+
+    }
+
+}, 1000);
+
+document.getElementById("reset")
+    .addEventListener("click", () => {
+
+        if (confirm("Удалить весь игровой прогресс?")) {
+
+            game = newGame();
+
+            update();
+            saveGame();
+
+        }
+
+    });
+
+window.addEventListener("pagehide", saveGame);
+
+const goldenBanana = document.getElementById(
+    "goldenBanana"
+);
+
+let goldenVisible = false;
+let goldenTimeout = null;
+
+function spawnGoldenBanana() {
+
+    if (goldenVisible) return;
+
+    goldenVisible = true;
+
+    goldenBanana.classList.add("show");
+
+    const top = 10 + Math.random() * 55;
+    const right = 5 + Math.random() * 55;
+
+    goldenBanana.style.top = top + "%";
+    goldenBanana.style.right = right + "%";
+
+    goldenTimeout = setTimeout(
+        hideGoldenBanana,
+        6000
+    );
+}
+
+function hideGoldenBanana() {
+
+    goldenVisible = false;
+
+    goldenBanana.classList.remove("show");
+}
+
+function scheduleGoldenBanana() {
+
+    const delay = 12000 + Math.random() * 10000;
+
+    setTimeout(() => {
+
+        spawnGoldenBanana();
+
+        scheduleGoldenBanana();
+
+    }, delay);
+}
+
+goldenBanana.addEventListener("click", () => {
+
+    const bonus = Math.max(
+        25,
+        getClickPower() * 15
+    );
+
+    earn(bonus);
+
+    floatingText(
+        "БОНУС +" + bonus + " 🍌",
+        55,
+        25
+    );
+
+    hideGoldenBanana();
+
+    clearTimeout(goldenTimeout);
+
+    update();
+    saveGame();
+
+});
+
+createShop();
+createAchievements();
+update();
+scheduleGoldenBanana();
+
+</script>
+
+</body>
+</html>
